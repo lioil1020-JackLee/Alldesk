@@ -35,32 +35,10 @@ def restart_rustdesk_status_manager_from_config(
 	"""Create and start a new StatusManager based on persisted config."""
 	cfg = load_server_config()
 	host = str(cfg.get("server", "") or "").strip()
+	if current_manager is not None:
+		current_manager.stop()
 	try:
-		api_port = int(cfg.get("rustdesk_api_port", 5014) or 5014)
-	except Exception:
-		api_port = 5014
-
-	try:
-		if current_manager is not None:
-			current_manager.stop()
-	except Exception:
-		pass
-
-	try:
-		manager = StatusManager(
-			host,
-			api_port,
-			timeout_s=3,
-			first_poll_timeout_s=3.0,
-			interval_s=10,
-			cache_grace_s=60,
-			admin_online_window_s=45,
-			status_change_confirm_polls=4,
-			unknown_confirm_polls=20,
-			min_state_hold_s=8,
-			api_username=str(cfg.get("api_username", "") or ""),
-			api_password=str(cfg.get("api_password", "") or ""),
-		)
+		manager = StatusManager(host)
 		manager.set_peer_ids(get_peer_ids())
 		manager.start()
 		return manager
@@ -133,10 +111,6 @@ def refresh_status_once(
 	"""Refresh all tracked button colors from latest status snapshot."""
 	try:
 		try:
-			rustdesk_clients = read_clients_from_json("rustdesk")
-		except Exception:
-			rustdesk_clients = []
-		try:
 			anydesk_clients = read_clients_from_json("anydesk")
 		except Exception:
 			anydesk_clients = []
@@ -146,7 +120,6 @@ def refresh_status_once(
 			tightvnc_clients = []
 
 		clients_by_section = {
-			"rustdesk": rustdesk_clients,
 			"anydesk": anydesk_clients,
 			"tightvnc": tightvnc_clients,
 		}
@@ -154,6 +127,8 @@ def refresh_status_once(
 		for key, w in list(status_buttons.items()):
 			try:
 				section, tag, cid = key
+				if section == "rustdesk":
+					continue
 			except Exception:
 				continue
 			try:

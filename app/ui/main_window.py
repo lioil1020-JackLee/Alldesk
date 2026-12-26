@@ -361,7 +361,7 @@ def refresh_section_buttons(section: str, container, on_connect):
     if section == "rustdesk":
         try:
             if rustdesk_status_manager is not None:
-                rustdesk_status_manager.set_peer_ids(get_rustdesk_peer_ids())
+                rustdesk_status_manager.set_peer_ids(_get_rustdesk_peer_ids())
         except Exception:
             pass
 
@@ -453,7 +453,7 @@ legend_frame = tk.Frame(gui)
 legend_items = [
     ("#ff4444", "online"),
     ("#00cc66", "offline"),
-    ("#666666", "unknow")
+    ("#666666", "unknown")
 ]
 for color, text in legend_items:
     lbl = tk.Label(legend_frame, text="  ", bg=color, width=2, height=1)
@@ -562,7 +562,24 @@ def _refresh_status_once():
     )
 
 
+def _paint_rustdesk():
+    # Do not wait for unrelated VNC checks.
+    for (section, _, cid), entry in list(STATUS_BUTTONS.items()):
+        if section != "rustdesk":
+            continue
+        value = None
+        if rustdesk_status_manager and entry.get("enabled", True):
+            value = rustdesk_status_manager.get_cached_status(cid)
+        color = STATUS_COLORS[{True:"online", False:"offline", None:"error"}[value]]
+        if entry.get("painted") != color and entry["btn"].winfo_exists():
+            entry["btn"].configure(bg=color, activebackground=color,
+                                   fg="#000000" if value is False else "#ffffff")
+            entry["painted"] = color
+    gui.after(200, _paint_rustdesk)
+
+
 def start_status_refresh_loop():
+    gui.after(0, _paint_rustdesk)
     status_service.start_status_refresh_loop(_refresh_status_once, interval=0.5)
 
 
@@ -578,7 +595,7 @@ server_config = load_server_config()
 RUSTDESK_HOST = server_config.get("server", "")
 RUSTDESK_KEY = server_config.get("key", "")
 
-# RustDesk status: background polling thread keeps API results in memory cache.
+# RustDesk status: background polling thread keeps hbbs results in memory cache.
 _restart_rustdesk_status_manager_from_config()
 
 # 背景刷新客戶端上線狀態燈號（不阻塞 UI）

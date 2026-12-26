@@ -9,7 +9,7 @@ Alldesk 是一套 Windows 桌面端遠端支援啟動器。
 
 本工具針對日常維運效率設計，提供一鍵連線、帳密保存、資料匯入匯出與狀態燈顯示。
 
-目前版本：**v1.0.3**。修正 RustDesk 1.5.3 連線視窗辨識，支援自動按「繼續」並接續輸入密碼；提供 onefile 與 onedir 兩種版本。
+目前版本：**v1.0.4**。內附 Windows RustDesk 1.5.5，支援 onedir 與 onefile。
 
 ---
 
@@ -50,7 +50,7 @@ Alldesk 是一套 Windows 桌面端遠端支援啟動器。
 ### 狀態燈
 - UI 顯示 RustDesk online/offline/unknown 三態顏色
 - 由 `app/services/status_manager.py` 在背景輪詢
-- 支援 API token 自動更新與多來源備援資料
+- 每 6 秒向 hbbs 批次查詢清單中的 ID（TCP，ID 伺服器埠減一，預設 21115）。紅色表示在線，綠色表示離線，灰色表示未知。在線狀態無法確認對方已更換 Key 或可成功連線。
 
 ---
 

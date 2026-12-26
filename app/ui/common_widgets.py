@@ -204,7 +204,9 @@ def create_client_buttons(
 				)
 				btn.pack(side="top")
 				try:
+					from app.utils.text import status_check_enabled
 					status_buttons[client_key(section, client)] = {
+						"enabled": status_check_enabled(client),
 						"btn": btn,
 						"cell": cell,
 					}
